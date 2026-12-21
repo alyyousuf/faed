@@ -36,10 +36,21 @@ writeFileSync(join(dist, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${s
 const htmlPath = join(dist, "index.html");
 if (existsSync(htmlPath)) {
   let html = readFileSync(htmlPath, "utf8");
-  if (!html.includes('rel="canonical"')) {
+  const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
+  const headWithoutComments = head.replace(/<!--[\s\S]*?-->/g, "");
+  const tags = [];
+
+  if (!/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/i.test(headWithoutComments)) {
+    tags.push(`<link rel="canonical" href="${site}" />`);
+  }
+  if (!/<meta\b(?=[^>]*\bproperty=["']og:url["'])[^>]*>/i.test(headWithoutComments)) {
+    tags.push(`<meta property="og:url" content="${site}" />`);
+  }
+
+  if (tags.length > 0) {
     html = html.replace(
       "</head>",
-      `<link rel="canonical" href="${site}" />\n<meta property="og:url" content="${site}" />\n</head>`,
+      `${tags.join("\n")}\n</head>`,
     );
     writeFileSync(htmlPath, html);
   }
