@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+# سيُضاف سطر Sitemap تلقائياً عند تشغيل: node scripts/generate-seo.mjs (مع تعيين SITE_URL)
